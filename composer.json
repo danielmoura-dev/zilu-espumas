@@ -11,6 +11,7 @@
         "laravel/socialite": "^5.26",
         "laravel/tinker": "^3.0",
         "league/flysystem-local": "^3.31",
+        "mercadopago/dx-php": "^3.8",
         "resend/resend-php": "^1.2"
     },
     "require-dev": {

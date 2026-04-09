@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Shop\HomeController;
 use App\Http\Controllers\Shop\ProductController;
 use App\Http\Controllers\Shop\CartController;
+use App\Http\Controllers\Shop\CheckoutController;
 use Illuminate\Support\Facades\Route;
 
 // ─── Frontend ─────────────────────────────────────────────────────────────────
@@ -16,18 +17,27 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/produto/{slug}', [ProductController::class, 'show'])->name('shop.product');
 Route::get('/categoria/{slug}', [ProductController::class, 'category'])->name('shop.category');
 
-// ─── Carrinho (não precisa de auth para ver/adicionar) ────────────────────────
+// ─── Carrinho ─────────────────────────────────────────────────────────────────
 Route::get('/carrinho', [CartController::class, 'index'])->name('cart.index');
 Route::post('/carrinho/adicionar', [CartController::class, 'add'])->name('cart.add');
 Route::patch('/carrinho/{productId}', [CartController::class, 'update'])->name('cart.update');
 Route::delete('/carrinho/{productId}', [CartController::class, 'remove'])->name('cart.remove');
 Route::delete('/carrinho', [CartController::class, 'clear'])->name('cart.clear');
 
+// ─── Checkout ─────────────────────────────────────────────────────────────────
+Route::middleware('auth')->group(function () {
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout', [CheckoutController::class, 'process'])->name('checkout.process');
+    Route::get('/checkout/sucesso/{order}', [CheckoutController::class, 'success'])->name('checkout.success');
+});
+
+// ─── Webhook Mercado Pago (sem CSRF) ──────────────────────────────────────────
+Route::post('/webhook/mercadopago', [CheckoutController::class, 'webhook'])->name('webhook.mp');
+
 // ─── Área do cliente ──────────────────────────────────────────────────────────
 Route::middleware('auth')->group(function () {
     Route::get('/perfil', fn() => view('welcome'))->name('profile.index');
     Route::get('/meus-pedidos', fn() => view('welcome'))->name('orders.index');
-    Route::get('/checkout', fn() => view('welcome'))->name('checkout.index');
 });
 
 // ─── Autenticação ─────────────────────────────────────────────────────────────
@@ -66,3 +76,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
 });
+
+// ─── API interna: status do pedido (para polling do PIX) ─────────────────────
+Route::get('/api/order-status/{order}', function (App\Models\Order $order) {
+    if ($order->user_id !== auth()->id()) {
+        abort(403);
+    }
+    return response()->json(['status' => $order->status]);
+})->middleware('auth')->name('api.order.status');
