@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Shop\HomeController;
 use App\Http\Controllers\Shop\ProductController;
+use App\Http\Controllers\Shop\CartController;
 use Illuminate\Support\Facades\Route;
 
 // ─── Frontend ─────────────────────────────────────────────────────────────────
@@ -15,12 +16,18 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/produto/{slug}', [ProductController::class, 'show'])->name('shop.product');
 Route::get('/categoria/{slug}', [ProductController::class, 'category'])->name('shop.category');
 
-// ─── Área do cliente (será implementado nas próximas etapas) ──────────────────
+// ─── Carrinho (não precisa de auth para ver/adicionar) ────────────────────────
+Route::get('/carrinho', [CartController::class, 'index'])->name('cart.index');
+Route::post('/carrinho/adicionar', [CartController::class, 'add'])->name('cart.add');
+Route::patch('/carrinho/{productId}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/carrinho/{productId}', [CartController::class, 'remove'])->name('cart.remove');
+Route::delete('/carrinho', [CartController::class, 'clear'])->name('cart.clear');
+
+// ─── Área do cliente ──────────────────────────────────────────────────────────
 Route::middleware('auth')->group(function () {
-    Route::get('/carrinho', fn() => view('welcome'))->name('cart.index');
-    Route::post('/carrinho/adicionar', fn() => back())->name('cart.add');
     Route::get('/perfil', fn() => view('welcome'))->name('profile.index');
     Route::get('/meus-pedidos', fn() => view('welcome'))->name('orders.index');
+    Route::get('/checkout', fn() => view('welcome'))->name('checkout.index');
 });
 
 // ─── Autenticação ─────────────────────────────────────────────────────────────
