@@ -3,15 +3,25 @@
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\CategoryController;
-use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Shop\HomeController;
+use App\Http\Controllers\Shop\ProductController;
 use Illuminate\Support\Facades\Route;
 
-// ─── Página inicial (temporária) ──────────────────────────────────────────────
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+// ─── Frontend ─────────────────────────────────────────────────────────────────
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/produto/{slug}', [ProductController::class, 'show'])->name('shop.product');
+Route::get('/categoria/{slug}', [ProductController::class, 'category'])->name('shop.category');
+
+// ─── Área do cliente (será implementado nas próximas etapas) ──────────────────
+Route::middleware('auth')->group(function () {
+    Route::get('/carrinho', fn() => view('welcome'))->name('cart.index');
+    Route::post('/carrinho/adicionar', fn() => back())->name('cart.add');
+    Route::get('/perfil', fn() => view('welcome'))->name('profile.index');
+    Route::get('/meus-pedidos', fn() => view('welcome'))->name('orders.index');
+});
 
 // ─── Autenticação ─────────────────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {
@@ -35,20 +45,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Categorias
     Route::resource('categories', CategoryController::class)->except(['show']);
 
-    // Produtos
-    Route::delete('/products/images/{image}', [ProductController::class, 'destroyImage'])->name('products.images.destroy');
-    Route::resource('products', ProductController::class)->except(['show']);
+    Route::delete('/products/images/{image}', [AdminProductController::class, 'destroyImage'])->name('products.images.destroy');
+    Route::resource('products', AdminProductController::class)->except(['show']);
 
-    // Banners
     Route::get('/banners', [BannerController::class, 'index'])->name('banners.index');
     Route::post('/banners', [BannerController::class, 'store'])->name('banners.store');
     Route::delete('/banners/{banner}', [BannerController::class, 'destroy'])->name('banners.destroy');
     Route::patch('/banners/{banner}/toggle', [BannerController::class, 'toggleActive'])->name('banners.toggle');
 
-    // Pedidos
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
