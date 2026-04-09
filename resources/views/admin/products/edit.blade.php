@@ -75,14 +75,11 @@
                                 @foreach($product->images as $image)
                                     <div class="relative group">
                                         <img src="{{ Storage::url($image->path) }}" class="w-24 h-24 object-cover rounded-xl">
-                                        <form method="POST" action="{{ route('admin.products.images.destroy', $image) }}"
-                                              onsubmit="return confirm('Remover esta imagem?')"
-                                              class="absolute top-1 right-1">
-                                            @csrf @method('DELETE')
-                                            <button class="w-6 h-6 bg-red-500 text-white rounded-full text-xs opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
-                                                ✕
-                                            </button>
-                                        </form>
+                                        <button type="button"
+                                                onclick="if(confirm('Remover esta imagem?')) document.getElementById('delete-image-{{ $image->id }}').submit()"
+                                                class="absolute top-1 right-1 w-6 h-6 bg-red-500 text-white rounded-full text-xs opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                                            ✕
+                                        </button>
                                     </div>
                                 @endforeach
                             </div>
@@ -122,6 +119,14 @@
             </form>
         </div>
     </div>
+
+    {{-- Forms de exclusão de imagem (fora do form principal para evitar forms aninhados) --}}
+    @foreach($product->images as $image)
+        <form id="delete-image-{{ $image->id }}" method="POST"
+              action="{{ route('admin.products.images.destroy', $image) }}" class="hidden">
+            @csrf @method('DELETE')
+        </form>
+    @endforeach
 
     @push('scripts')
     <script>
