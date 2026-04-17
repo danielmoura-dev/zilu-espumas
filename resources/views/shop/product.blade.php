@@ -19,7 +19,7 @@
             {{-- Galeria de imagens --}}
             <div>
                 {{-- Imagem principal --}}
-                <div class="bg-gray-100 rounded-2xl overflow-hidden mb-3 aspect-square">
+                <div class="bg-gray-100 rounded-2xl overflow-hidden mb-3 aspect-[4/3]">
                     @if($product->images->count() > 0)
                         <img id="main-image"
                              src="{{ Storage::url($product->images->first()->path) }}"

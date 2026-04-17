@@ -72,7 +72,7 @@
                                       class="flex items-center gap-2">
                                     @csrf @method('PATCH')
                                     <button type="button"
-                                            onclick="this.closest('form').querySelector('input').value = Math.max({{ $item['min_qty'] }}, parseInt(this.closest('form').querySelector('input').value) - 1); this.closest('form').submit()"
+                                            onclick="var f=this.closest('form'),q=f.querySelector('input[name=quantity]');q.value=Math.max({{ $item['min_qty'] }},parseInt(q.value)-1);f.submit()"
                                             class="w-8 h-8 rounded-lg border border-gray-200 flex items-center justify-center hover:bg-gray-50 text-gray-600 font-bold transition">
                                         −
                                     </button>
@@ -82,7 +82,7 @@
                                            onchange="this.closest('form').submit()"
                                            class="w-16 text-center border border-gray-200 rounded-lg py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary-500">
                                     <button type="button"
-                                            onclick="this.closest('form').querySelector('input').value = parseInt(this.closest('form').querySelector('input').value) + 1; this.closest('form').submit()"
+                                            onclick="var f=this.closest('form'),q=f.querySelector('input[name=quantity]');q.value=parseInt(q.value)+1;f.submit()"
                                             class="w-8 h-8 rounded-lg border border-gray-200 flex items-center justify-center hover:bg-gray-50 text-gray-600 font-bold transition">
                                         +
                                     </button>

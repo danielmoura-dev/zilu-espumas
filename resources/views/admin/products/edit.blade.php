@@ -91,7 +91,8 @@
                             <label class="block text-sm font-medium text-gray-700 mb-1">
                                 Adicionar Imagens ({{ 4 - $product->images->count() }} restante(s))
                             </label>
-                            <input type="file" name="images[]" multiple accept="image/*"
+                            <input type="file" name="images[]" id="images-input" multiple accept="image/*"
+                                   onchange="initImageCropper(this)"
                                    class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm text-gray-500 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-primary-50 file:text-primary-600">
                             @error('images.*') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
                         </div>
@@ -127,6 +128,8 @@
             @csrf @method('DELETE')
         </form>
     @endforeach
+
+    @include('admin.partials.image-crop-modal')
 
     @push('scripts')
     <script>

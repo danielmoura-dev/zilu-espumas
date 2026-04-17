@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use Illuminate\Support\Facades\Log;
 use Resend\Laravel\Facades\Resend;
 
 class AuthController extends Controller
@@ -196,6 +197,11 @@ class AuthController extends Controller
             'expires_at' => now()->addMinutes(15),
             'used'       => false,
         ]);
+
+        if (empty(config('services.resend.key'))) {
+            Log::info("OTP para {$user->email}: {$code}");
+            return;
+        }
 
         Resend::emails()->send([
             'from'    => 'Zilu Espumas <noreply@ziluespumas.com.br>',
